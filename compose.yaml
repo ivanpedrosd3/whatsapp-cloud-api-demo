@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-whatsapp_demo}
+      MYSQL_USER: ${DB_USER:-demo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?run node scripts/setup.js}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run node scripts/setup.js}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  migrate:
+    build: .
+    env_file: .env
+    environment: {DB_HOST: db}
+    command: ["node", "scripts/migrate.js"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    build: .
+    env_file: .env
+    environment: {DB_HOST: db, HOST: 0.0.0.0}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  worker:
+    build: .
+    env_file: .env
+    environment: {DB_HOST: db}
+    command: ["node","src/worker.js"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+volumes:
+  mysql-data:

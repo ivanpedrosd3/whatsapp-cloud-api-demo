@@ -1,0 +1,35 @@
+# Isolated G2 verification. No host ports, real credentials, or shared volumes.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: whatsapp_demo_test
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: local-test-fixture-password
+      MYSQL_ROOT_PASSWORD: local-test-fixture-root-password
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  validation:
+    build:
+      context: .
+      dockerfile: Dockerfile.validation
+    environment:
+      PROVIDER_MODE: MOCK
+      DEMO_API_KEY: local-test-fixture-api-key
+      WEBHOOK_VERIFY_TOKEN: local-test-fixture-verify-token
+      MOCK_WEBHOOK_SECRET: local-test-fixture-webhook-secret
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: demo
+      DB_PASSWORD: local-test-fixture-password
+      DB_NAME: whatsapp_demo_test
+      HOST: 127.0.0.1
+      PORT: "3000"
+    depends_on:
+      db:
+        condition: service_healthy

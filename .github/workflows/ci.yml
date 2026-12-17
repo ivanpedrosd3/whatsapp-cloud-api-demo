@@ -1,0 +1,38 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-fixture-only
+          MYSQL_DATABASE: whatsapp_demo_test
+          MYSQL_USER: demo
+          MYSQL_PASSWORD: ci-password-fixture-only
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=15
+    env:
+      PROVIDER_MODE: MOCK
+      DEMO_API_KEY: ci-demo-api-key-fixture
+      WEBHOOK_VERIFY_TOKEN: ci-verify-token-fixture
+      MOCK_WEBHOOK_SECRET: ci-webhook-secret-fixture
+      DB_HOST: 127.0.0.1
+      DB_NAME: whatsapp_demo_test
+      DB_USER: demo
+      DB_PASSWORD: ci-password-fixture-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.5.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=low
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:integration

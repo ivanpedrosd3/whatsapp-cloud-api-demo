@@ -1,0 +1,31 @@
+{
+  "name": "whatsapp-cloud-api-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "worker": "node --env-file-if-exists=.env src/worker.js",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node --env-file-if-exists=.env --test tests/mysql.integration.js",
+    "check": "node scripts/check.js",
+    "demo": "node --env-file-if-exists=.env scripts/demo.js",
+    "test:unit": "node --test tests/domain.test.js",
+    "test:http": "node --test tests/http.test.js",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mysql2": "3.24.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "supertest": "7.2.2"
+  },
+  "license": "MIT"
+}
